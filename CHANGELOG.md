@@ -2,7 +2,7 @@
 
 All notable changes to PDR Sign. Versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.1.1] – 2026-12-03
 
 ### Changed
 
@@ -92,5 +92,6 @@ First release.
 - No ads, subscriptions or paywalled features. A welcome window (once, and from the
   coffee button) explains how to support development with a donation.
 
+[1.1.1]: https://github.com/Laymer000007/pdr-sign/releases/tag/v1.1.1
 [1.1.0]: https://github.com/Laymer000007/pdr-sign/releases/tag/v1.1.0
 [1.0.0]: https://github.com/Laymer000007/pdr-sign/releases/tag/v1.0.0

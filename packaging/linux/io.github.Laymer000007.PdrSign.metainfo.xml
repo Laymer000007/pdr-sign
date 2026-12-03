@@ -91,6 +91,15 @@
     <display_length compare="ge">768</display_length>
   </requires>
   <releases>
+    <release version="1.1.1" date="2026-12-03">
+      <description>
+        <ul>
+          <li>Save signed copy works again on files saved with signatures in 1.1.0</li>
+          <li>The pointer shows the signature, initials or stamp you are placing, and
+            its tile stays highlighted until it is placed</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.1.0" date="2026-11-10">
       <description>
         <p>Feedback from two weeks of daily use.</p>

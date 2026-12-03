@@ -57,7 +57,7 @@ Download `pdr-sign_<version>_amd64.deb` from the
 [Releases](https://github.com/Laymer000007/pdr-sign/releases) page, then:
 
 ```bash
-sudo apt install ./pdr-sign_1.1.0_amd64.deb
+sudo apt install ./pdr-sign_1.1.1_amd64.deb
 ```
 
 Remove it with `sudo apt remove pdr-sign`.
@@ -68,8 +68,8 @@ Download `PDR-sign-<version>-x86_64.AppImage` from the
 [Releases](https://github.com/Laymer000007/pdr-sign/releases) page, then:
 
 ```bash
-chmod +x PDR-sign-1.1.0-x86_64.AppImage
-./PDR-sign-1.1.0-x86_64.AppImage
+chmod +x PDR-sign-1.1.1-x86_64.AppImage
+./PDR-sign-1.1.1-x86_64.AppImage
 ```
 
 ### Check your download
