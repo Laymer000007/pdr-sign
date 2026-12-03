@@ -10,7 +10,7 @@ from pdr_sign.services.document import Document
 from pdr_sign.services.forms import FieldInfo
 from pdr_sign.services.search import SearchHit
 from pdr_sign.services.signatures import SignatureStore, as_kind
-from pdr_sign.ui import signature_dialog, stamp_dialog
+from pdr_sign.ui import canvas_fill, signature_dialog, stamp_dialog
 from pdr_sign.ui.banner import Banner
 from pdr_sign.ui.canvas import Canvas
 from pdr_sign.ui.fill_model import FillModel
@@ -51,6 +51,7 @@ class DocumentTab(QWidget):
         self.doc = doc
         self.library = library or SignatureLibrary(SignatureStore())
         self._tokens: Tokens = LIGHT
+        self._armed_id: str | None = None  # the saved tile being placed
         # Items PDR saved earlier come back as editable overlays. Take them off the
         # in-memory pages *before* the canvas exists: it starts rendering tiles at once,
         # and a tile rendered with them still on the page would draw each item twice.
@@ -131,6 +132,7 @@ class DocumentTab(QWidget):
         assert layer is not None
         self.panel.tool_selected.connect(layer.set_tool)
         layer.tool_changed.connect(self.panel.set_tool)
+        layer.tool_changed.connect(self._on_tool_changed)
         self.panel.style_changed.connect(layer.apply_style)
         self.panel.field_activated.connect(self.focus_field)
         self.panel.done.connect(self.fill_done)
@@ -189,7 +191,7 @@ class DocumentTab(QWidget):
         if latest is None:
             self.create_signature(kind)
         else:
-            self._arm(kind, latest.png)
+            self._arm(kind, latest.png, latest.id)
 
     def sign_field(self, field: FieldInfo) -> None:
         """Clicked an empty signature field: sign into it (creating a signature if needed)."""
@@ -217,12 +219,24 @@ class DocumentTab(QWidget):
     def _arm_saved(self, kind: str, item_id: str) -> None:
         item = next((i for i in self.library.items(as_kind(kind)) if i.id == item_id), None)
         if item is not None:
-            self._arm(kind, item.png)
+            self._arm(kind, item.png, item.id)
 
-    def _arm(self, kind: str, png: bytes) -> None:
+    def _arm(self, kind: str, png: bytes, item_id: str | None = None) -> None:
+        """Arm ``png``; ``item_id`` is its saved tile (else the newest with that image)."""
+        if item_id is None:
+            same = (i for i in self.library.items(as_kind(kind)) if i.png == png)
+            item_id = next((i.id for i in same), None)
+        self._armed_id = item_id
         layer = self.view.fill_layer
         if layer is not None:
             layer.arm_image(kind, png)
+
+    def _on_tool_changed(self, tool: str) -> None:
+        """The picked signature, initials or stamp stays lit until it is placed, and
+        the pointer shows the tool."""
+        for kind, strip in self.panel.saved.items():
+            strip.set_armed(self._armed_id if kind == tool else None)
+        canvas_fill.refresh_cursor(self.view)
 
     def _refresh_saved(self) -> None:
         for kind, strip in self.panel.saved.items():

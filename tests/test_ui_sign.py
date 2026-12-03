@@ -22,7 +22,7 @@ from pdr_sign.services import stamps
 from pdr_sign.services.recent import RecentFiles
 from pdr_sign.services.settings import Settings
 from pdr_sign.services.signatures import SignatureStore
-from pdr_sign.ui import theme
+from pdr_sign.ui import theme, tool_cursor
 from pdr_sign.ui.document_tab import DocumentTab
 from pdr_sign.ui.draw_pad import smooth
 from pdr_sign.ui.main_window import MainWindow
@@ -420,7 +420,8 @@ def test_signature_fits_into_a_text_field_signature_line(
             Qt.KeyboardModifier.NoModifier,
         ),
     )
-    assert vp.cursor().shape() == Qt.CursorShape.CrossCursor  # not a text cursor
+    # the signature pointer, not a text cursor
+    assert vp.cursor().pixmap().toImage() == tool_cursor.for_tool("signature").pixmap().toImage()
     qtbot.mouseClick(tab.view.viewport(), Qt.MouseButton.LeftButton, pos=pos)
     (item,) = tab.model.items.values()
     assert (

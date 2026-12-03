@@ -10,6 +10,7 @@ from PySide6.QtGui import (
     QClipboard,
     QColor,
     QContextMenuEvent,
+    QCursor,
     QGuiApplication,
     QKeyEvent,
     QMouseEvent,
@@ -24,7 +25,7 @@ from PySide6.QtWidgets import (
 from pdr_sign.services.document import Document, LinkInfo
 from pdr_sign.services.search import SearchHit
 from pdr_sign.services.text import word_at
-from pdr_sign.ui import canvas_fill
+from pdr_sign.ui import canvas_fill, tool_cursor
 from pdr_sign.ui.fill_layer import FillLayer
 from pdr_sign.ui.fill_model import FillModel
 from pdr_sign.ui.item_actions import ItemActions
@@ -103,6 +104,7 @@ class Canvas(PageView):
         FieldColors.fill = QColor(t.field_fill)
         FieldColors.border = QColor(t.field_border)
         FieldColors.accent = QColor(t.accent)
+        tool_cursor.set_tokens(t)
 
     # --- search highlights ---------------------------------------------------------
 
@@ -275,8 +277,9 @@ class Canvas(PageView):
                     self.selection.extend(hit[0], hit[1].x(), hit[1].y())
             event.accept()
             return
+        shape: QCursor | Qt.CursorShape
         if self.fill_layer is not None and self.fill_layer.tool:
-            shape = Qt.CursorShape.CrossCursor
+            shape = tool_cursor.for_tool(self.fill_layer.tool)
         elif self._link_at(pos) is not None:
             shape = Qt.CursorShape.PointingHandCursor
         elif self._over_text(pos):
@@ -285,10 +288,11 @@ class Canvas(PageView):
             shape = Qt.CursorShape.ArrowCursor
         self.viewport().setCursor(shape)
         super().mouseMoveEvent(event)
-        if self.placing and canvas_fill.overlay_at(self, pos) is None:
+        layer = self.fill_layer
+        if layer is not None and layer.tool and canvas_fill.overlay_at(self, pos) is None:
             # Field editors set a text cursor while hovered; placing wins over them.
-            # Over a placed item the item's own (move) cursor shows: a click selects.
-            self.viewport().setCursor(Qt.CursorShape.CrossCursor)
+            # Over a placed item its own (move) cursor shows: a click selects.
+            self.viewport().setCursor(tool_cursor.for_tool(layer.tool))
 
     def mouseReleaseEvent(self, event: QMouseEvent) -> None:
         if self._press_to_items:

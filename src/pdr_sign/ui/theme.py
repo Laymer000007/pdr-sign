@@ -361,6 +361,7 @@ QTreeWidget::item:selected {{ background: {t.hover}; color: {t.text}; }}
     padding: 4px;
 }}
 #SavedSignature:hover {{ border-color: {t.accent}; }}
+#SavedSignature:checked {{ background: {t.field_fill}; border: 2px solid {t.accent}; }}
 #SavedAdd {{ border: 1px dashed {t.border}; border-radius: {r}px; }}
 #ToolButton:hover {{ background: {t.hover}; }}
 #ToolButton:checked {{ background: {t.accent}; border-color: {t.accent}; color: {t.on_accent}; }}

@@ -6,10 +6,11 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QPoint, Qt
-from PySide6.QtGui import QContextMenuEvent, QKeyEvent
+from PySide6.QtGui import QContextMenuEvent, QCursor, QKeyEvent
 from PySide6.QtWidgets import QGraphicsItem, QGraphicsView, QMenu
 
 from pdr_sign.services.search import SearchHit
+from pdr_sign.ui import tool_cursor
 from pdr_sign.ui.overlay.base import OverlayGraphic
 from pdr_sign.ui.overlay.field_paint import SignHere
 from pdr_sign.ui.overlay.field_widgets import FieldProxy, ToggleField
@@ -50,6 +51,19 @@ def type_at(canvas: Canvas, pos: QPoint) -> None:
     canvas.fill_requested.emit()
     layer.set_tool("text")
     layer.place(page, local)
+
+
+def refresh_cursor(canvas: Canvas) -> None:
+    """Show the active tool's pointer now (or the plain one once it ends), rather than
+    on the next mouse move. Over a placed item that item's own cursor stays."""
+    pos = canvas.viewport().mapFromGlobal(QCursor.pos())
+    if canvas.viewport().rect().contains(pos) and overlay_at(canvas, pos) is not None:
+        return
+    layer = canvas.fill_layer
+    tool = layer.tool if layer is not None else ""
+    canvas.viewport().setCursor(
+        tool_cursor.for_tool(tool) if tool else QCursor(Qt.CursorShape.ArrowCursor)
+    )
 
 
 def release_interaction(canvas: Canvas) -> None:

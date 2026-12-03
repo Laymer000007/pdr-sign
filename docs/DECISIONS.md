@@ -597,3 +597,15 @@ Choices made where the build spec was silent or needed interpretation. Newest la
   after the owner opened saved and signed copies in it and they displayed correctly.
   No keyword use, no comparison, nothing in the app, icons or colours.
   `tests/test_architecture.py` allows exactly that sentence in exactly that file.
+
+## Armed signature pointer (after v1.1.0)
+
+- While a signature, initials or stamp is armed, the pointer over the page is the
+  tool's own panel icon (`ui/tool_cursor.py`), 32 px, drawn in the accent on a paper-
+  coloured outline so it shows on any page, with the hotspot in the centre because the
+  item is placed centred on the click. Other tools keep the crosshair; over a placed
+  item its own move cursor shows, since a click there selects it.
+- The picked saved tile stays checked (accent border, light accent tint rather than a
+  solid fill, so blue ink stays readable) until the tool ends: placed, Esc, another
+  tool. It is tracked by the tile's id, so two tiles with the same image don't both
+  light up; the Signature/Initials/Stamp tool button lights the newest tile it uses.

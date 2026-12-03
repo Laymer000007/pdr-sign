@@ -37,6 +37,8 @@ class SavedStrip(QWidget):
         self.add_button.setFixedSize(THUMB + QSize(12, 12))
         self.add_button.clicked.connect(lambda: self.new_requested.emit(self.kind))
         self.buttons: list[QToolButton] = []
+        self._ids: list[str] = []
+        self._armed: str | None = None
         column = QVBoxLayout(self)
         column.setContentsMargins(0, 0, 0, 0)
         column.setSpacing(SPACING // 2)
@@ -50,8 +52,10 @@ class SavedStrip(QWidget):
     def set_items(self, items: list[LibraryItem]) -> None:
         for button in self.buttons:
             self.grid.removeWidget(button)
+            button.hide()  # deleteLater waits for the event loop
             button.deleteLater()
         self.buttons = []
+        self._ids = [item.id for item in items]
         noun = self.kind
         for n, item in enumerate(items):
             pixmap = QPixmap()
@@ -60,6 +64,7 @@ class SavedStrip(QWidget):
             button.setObjectName("SavedSignature")
             button.setIcon(QIcon(pixmap))
             button.setIconSize(THUMB)
+            button.setCheckable(True)  # lit while it is the armed one (set_armed)
             button.setFixedSize(THUMB + QSize(12, 12))
             where = "saved on this computer" if item.saved else "this session only"
             button.setToolTip(f"Place this {noun} ({where}). Right-click to delete.")
@@ -71,6 +76,7 @@ class SavedStrip(QWidget):
             )
             self.grid.addWidget(button, n // COLUMNS, n % COLUMNS)
             self.buttons.append(button)
+        self.set_armed(self._armed)
         self.grid.removeWidget(self.add_button)
         n = len(items)
         self.grid.addWidget(self.add_button, n // COLUMNS, n % COLUMNS)
@@ -80,6 +86,12 @@ class SavedStrip(QWidget):
             if full
             else f"New {noun}…"
         )
+
+    def set_armed(self, item_id: str | None) -> None:
+        """Light the tile the active tool will place (none: ``None``)."""
+        self._armed = item_id
+        for button, tile_id in zip(self.buttons, self._ids, strict=True):
+            button.setChecked(tile_id == item_id)
 
     def _menu(self, button: QToolButton, pos: QPoint, item_id: str) -> None:
         menu = QMenu(self)

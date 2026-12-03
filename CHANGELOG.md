@@ -4,6 +4,12 @@ All notable changes to PDR Sign. Versions follow [Semantic Versioning](https://s
 
 ## [Unreleased]
 
+### Changed
+
+- With a signature, initials or stamp picked, the pointer over the page shows that
+  tool's icon, centred where the item will land, and the picked tile stays highlighted
+  until it is placed (or Esc).
+
 ### Fixed
 
 - Save signed copy failed with "A signature or stamp is missing on page …" on a file
