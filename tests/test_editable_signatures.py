@@ -96,6 +96,26 @@ def test_signed_copy_still_bakes_permanently(tmp_path: Path, images: dict[str, b
     copy.close()
 
 
+@pytest.mark.parametrize("rotation", [0, 90])
+def test_signed_copy_after_a_normal_save(
+    tmp_path: Path, images: dict[str, bytes], rotation: int
+) -> None:
+    """Save, reopen, Save signed copy: the reopened signatures are annotations whose
+    images MuPDF also counts as page images, so the check must not count them twice."""
+    path = rotated_pdf(tmp_path, rotation)
+    doc = Document.open(path)
+    saving.save(doc, path, SaveRequest(items=items_for(images)))
+    doc.close()
+    doc = Document.open(path)
+    back = stamps.read_overlays(doc)
+    target = saving.signed_copy_path(path)
+    saving.save(doc, target, SaveRequest(items=back, flatten=True), overwrite=False)
+    doc.close()
+    with pymupdf.open(target) as pdf:
+        assert len(pdf[0].get_images()) == 3
+        assert list(pdf[0].annots()) == []
+
+
 def test_baked_signatures_from_older_files_still_open(
     tmp_path: Path, images: dict[str, bytes]
 ) -> None:

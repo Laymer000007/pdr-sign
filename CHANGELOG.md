@@ -2,6 +2,13 @@
 
 All notable changes to PDR Sign. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- Save signed copy failed with "A signature or stamp is missing on page …" on a file
+  that had been saved with signatures, initials or stamps in PDR Sign 1.1.0.
+
 ## [1.1.0] – 2026-11-10
 
 Feedback from two weeks of daily use.

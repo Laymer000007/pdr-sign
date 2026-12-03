@@ -119,13 +119,19 @@ def _open_copy(source: Path, password: str | None) -> pymupdf.Document:
     return pdf
 
 
-def _apply(doc: Document, request: SaveRequest) -> None:
+def _apply(doc: Document, request: SaveRequest) -> Counter[int]:
+    """Write ``request`` into ``doc``; returns each page's image count before our items
+    went in (taken after the saved items are removed: MuPDF also counts the images of
+    a reopened signature's annotation, which flattening turns into one page image)."""
     stamps.read_overlays(doc, remove=True)  # current items replace the saved ones
+    with doc.locked() as raw:
+        images_before = _image_counts(raw)
     forms.apply_values(doc, request.values)
     stamps.write_overlays(doc, request.items, flatten=request.flatten)
     if request.flatten:
         with doc.locked() as pdf:
             pdf.bake(annots=True, widgets=True)
+    return images_before
 
 
 def _image_counts(pdf: pymupdf.Document) -> Counter[int]:
@@ -216,9 +222,8 @@ def save(
         doc = Document(pdf, work, source.password)
         with doc.locked() as raw:
             pages = raw.page_count
-            images_before = _image_counts(raw)
             incremental = bool(raw.can_save_incrementally()) and not request.flatten
-        _apply(doc, request)
+        images_before = _apply(doc, request)
         with doc.locked() as raw:
             if incremental:
                 raw.save(work, incremental=True, encryption=_C.PDF_ENCRYPT_KEEP)
